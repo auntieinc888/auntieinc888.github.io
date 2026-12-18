@@ -98,12 +98,14 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 }
 
 function setupInstallBanner() {
+  const iphone = /iPhone/.test(navigator.userAgent)
+  const androidPhone = /Android.*Mobile/i.test(navigator.userAgent)
+  if (!iphone && !androidPhone) return
+
   const banner = document.querySelector('.install')
   const action = document.querySelector('#install')
   const steps = document.querySelector('#steps')
   const standalone = matchMedia('(display-mode: standalone)')
-  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   let promptEvent
   let dismissed = false
   try { dismissed = sessionStorage.getItem('install-dismissed') === 'yes' } catch {}
@@ -135,11 +137,9 @@ function setupInstallBanner() {
         return
       } catch { /* Offer manual installation if the browser declined the prompt. */ }
     }
-    steps.textContent = apple
+    steps.textContent = iphone
       ? '在 Safari 點「分享」→「加入主畫面」→「加入」。'
-      : /Android/.test(navigator.userAgent)
-        ? '在 Chrome 點右上角 ⋮ →「加到主畫面」→「安裝」。'
-        : '在 Chrome 或 Edge 的網址列點安裝圖示。Mac Safari 請選「檔案」→「加入 Dock」。'
+      : '在 Chrome 點右上角 ⋮ →「加到主畫面」→「安裝」。'
     steps.hidden = !steps.hidden
     action.setAttribute('aria-expanded', String(!steps.hidden))
   }
