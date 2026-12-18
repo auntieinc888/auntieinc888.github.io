@@ -34,7 +34,9 @@ svg:not([fill]){stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 .theme{grid-area:7/5/9/6}
 .theme span{background:#8883;width:4em;border-radius:2em;padding:.2em}
 .theme span:before{content:"";display:block;border-radius:50%;background:radial-gradient(circle at 40% 38%,white 22%,transparent 24%),radial-gradient(circle,#111 38%,white 40%);width:1.7em;height:1.7em;transform:translateX(1.9em);transition:transform .25s}
-.light span:before{transform:none;background:#333}
+.light .theme span:before{transform:none;background:#333}
+.light .theme:hover{filter:none}
+.light .theme:hover span{background:#ccc}
 .hours{grid-area:9/1/13/4;flex-direction:row;align-items:center;justify-content:space-between;padding:calc(var(--pad)*1.5)}
 .hours svg{width:5em;height:5em;padding:1.3em;border:2px solid var(--edge);border-radius:1em;color:var(--muted);box-shadow:0 0 0 5px #8881,0 0 4em #8882;margin-right:10%}
 .contact{grid-area:9/4/13/6}
