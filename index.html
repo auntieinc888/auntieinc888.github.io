@@ -27,6 +27,13 @@ try { applyTheme(localStorage.getItem('auntie-theme') === 'light') } catch {}
 <g id="coffee"><path d="M3 9h14v7q0 5-5 5H8q-5 0-5-5zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-3v3m4-2v2"/></g>
 <g id="spark"><path d="M10 3Q11 12 19 13 11 14 10 23 9 14 1 13 9 12 10 3ZM19 1v6m-3-3h6"/></g>
 </defs></svg>
+<aside class="install" aria-label="安裝阿姨假裝上班" hidden>
+  <button id="dismiss" aria-label="關閉安裝提示">×</button>
+  <img src="icon-180.png" width="46" height="46" alt="">
+  <div><strong>阿姨假裝上班</strong><small>加入主畫面，離線也能看</small></div>
+  <button id="install" aria-controls="steps" aria-expanded="false">安裝</button>
+  <p id="steps" role="status" hidden></p>
+</aside>
 <main>
 <header class="card">
 <div class="identity"><i class="photo face"></i><div>嗨，我是阿姨。<small>Auntie Inc.</small></div></div>
@@ -60,12 +67,7 @@ try { applyTheme(localStorage.getItem('auntie-theme') === 'light') } catch {}
 <section class="card hours" id="hours"><div><small>Dream schedule</small><h2>07:00 — 15:00</h2><p>早上七點打卡，下午三點收工。<br>下班剛好趕得上下午茶。</p></div><svg viewBox="0 0 24 24"><use href="#clock"/></svg></section>
 <a class="card contact" href="mailto:auntieinc888@gmail.com"><small>Say hello 👋</small><h2>來信找阿姨</h2><p>歡迎斗內、贊助、商業合作及工作邀約。<br>auntieinc888@gmail.com</p><svg viewBox="0 0 24 24" class="open"><use href="#arrow"/></svg></a>
 </main>
-<details class="install">
-  <summary>加入手機主畫面</summary>
-  <p>iPhone 或 iPad 請用 Safari 開啟，點「分享」→「加入主畫面」。</p>
-  <p>Android 請在 Chrome 選單中選「加到主畫面」或「安裝應用程式」。</p>
-  <p id="offline" role="status">首次開啟時請保持連線，等候離線內容下載完成。</p>
-</details>
+
 <dialog><form method="dialog"><button aria-label="關閉">×</button></form><h2>阿姨能幫什麼忙？</h2><p>各種應用解決方案、打掃、陪吃飯？</p><a href="mailto:auntieinc888@gmail.com">auntieinc888@gmail.com ↗</a></dialog>
 <output role="status"></output>
 <script>
@@ -91,21 +93,59 @@ theme.onclick=()=>{
   theme.setAttribute('aria-pressed', !light)
   try { localStorage.setItem('auntie-theme', light ? 'light' : 'dark') } catch {}
 }
-const offlineStatus = document.querySelector('#offline')
-if ('serviceWorker' in navigator && ['https:', 'http:'].includes(location.protocol)) {
-  navigator.serviceWorker.register('./sw.js').then(async registration => {
-    const worker = registration.installing
-    if (worker) worker.addEventListener('statechange', () => {
-      if (worker.state === 'redundant' && !registration.active)
-        offlineStatus.textContent = '下載未完成，請連線後重新整理。'
-    })
-    await navigator.serviceWorker.ready
-    offlineStatus.textContent = '首頁和圖片已可離線瀏覽。社群連結仍需網路。'
-  }).catch(() => { offlineStatus.textContent = '無法啟用離線瀏覽，請確認連線後再試。' })
-} else {
-  offlineStatus.textContent = '請用支援離線瀏覽的瀏覽器開啟 HTTPS 網站。'
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('./sw.js').catch(console.error)
 }
-if (navigator.standalone) document.querySelector('.install').hidden = true
+
+function setupInstallBanner() {
+  const banner = document.querySelector('.install')
+  const action = document.querySelector('#install')
+  const steps = document.querySelector('#steps')
+  const standalone = matchMedia('(display-mode: standalone)')
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  let promptEvent
+  let dismissed = false
+  try { dismissed = sessionStorage.getItem('install-dismissed') === 'yes' } catch {}
+
+  function refresh() {
+    banner.hidden = dismissed || standalone.matches || !!navigator.standalone
+  }
+  function dismiss() {
+    dismissed = true
+    try { sessionStorage.setItem('install-dismissed', 'yes') } catch {}
+    refresh()
+  }
+  document.querySelector('#dismiss').onclick = dismiss
+  window.addEventListener('appinstalled', dismiss)
+  standalone.addEventListener('change', refresh)
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault()
+    promptEvent = event
+    steps.hidden = true
+    action.setAttribute('aria-expanded', 'false')
+  })
+  action.onclick = async () => {
+    if (promptEvent) {
+      const event = promptEvent
+      promptEvent = null
+      try {
+        await event.prompt()
+        if ((await event.userChoice).outcome === 'accepted') dismiss()
+        return
+      } catch { /* Offer manual installation if the browser declined the prompt. */ }
+    }
+    steps.textContent = apple
+      ? '在 Safari 點「分享」→「加入主畫面」→「加入」。'
+      : /Android/.test(navigator.userAgent)
+        ? '在 Chrome 點右上角 ⋮ →「加到主畫面」→「安裝」。'
+        : '在 Chrome 或 Edge 的網址列點安裝圖示。Mac Safari 請選「檔案」→「加入 Dock」。'
+    steps.hidden = !steps.hidden
+    action.setAttribute('aria-expanded', String(!steps.hidden))
+  }
+  refresh()
+}
+setupInstallBanner()
 document.querySelectorAll('[title]').forEach(el=>el.setAttribute('aria-label',el.title))
 </script>
 </body></html>
