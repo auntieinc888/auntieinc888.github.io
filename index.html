@@ -4,9 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>阿姨假裝上班中 · Auntie Inc.</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="阿姨假裝上班">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101010">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<script>
+function applyTheme(light) {
+  document.body.classList.toggle('light', light)
+  document.querySelector('meta[name="theme-color"]').content = light ? '#fafafa' : '#101010'
+}
+try { applyTheme(localStorage.getItem('auntie-theme') === 'light') } catch {}
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="arrow" d="M6 18 18 6M7 6h11v11"/>
 <g id="clock"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></g>
@@ -47,6 +60,12 @@
 <section class="card hours" id="hours"><div><small>Dream schedule</small><h2>07:00 — 15:00</h2><p>早上七點打卡，下午三點收工。<br>下班剛好趕得上下午茶。</p></div><svg viewBox="0 0 24 24"><use href="#clock"/></svg></section>
 <a class="card contact" href="mailto:auntieinc888@gmail.com"><small>Say hello 👋</small><h2>來信找阿姨</h2><p>歡迎斗內、贊助、商業合作及工作邀約。<br>auntieinc888@gmail.com</p><svg viewBox="0 0 24 24" class="open"><use href="#arrow"/></svg></a>
 </main>
+<details class="install">
+  <summary>加入手機主畫面</summary>
+  <p>iPhone 或 iPad 請用 Safari 開啟，點「分享」→「加入主畫面」。</p>
+  <p>Android 請在 Chrome 選單中選「加到主畫面」或「安裝應用程式」。</p>
+  <p id="offline" role="status">首次開啟時請保持連線，等候離線內容下載完成。</p>
+</details>
 <dialog><form method="dialog"><button aria-label="關閉">×</button></form><h2>阿姨能幫什麼忙？</h2><p>各種應用解決方案、打掃、陪吃飯？</p><a href="mailto:auntieinc888@gmail.com">auntieinc888@gmail.com ↗</a></dialog>
 <output role="status"></output>
 <script>
@@ -65,7 +84,28 @@ document.querySelector('#share').onclick=async()=>{
 }
 document.querySelectorAll('[data-info]').forEach(el=>el.onclick=()=>document.querySelector('dialog').showModal())
 const theme=document.querySelector('.theme')
-theme.onclick=()=>theme.setAttribute('aria-pressed',!document.body.classList.toggle('light'))
+theme.setAttribute('aria-pressed', !document.body.classList.contains('light'))
+theme.onclick=()=>{
+  const light = !document.body.classList.contains('light')
+  applyTheme(light)
+  theme.setAttribute('aria-pressed', !light)
+  try { localStorage.setItem('auntie-theme', light ? 'light' : 'dark') } catch {}
+}
+const offlineStatus = document.querySelector('#offline')
+if ('serviceWorker' in navigator && ['https:', 'http:'].includes(location.protocol)) {
+  navigator.serviceWorker.register('./sw.js').then(async registration => {
+    const worker = registration.installing
+    if (worker) worker.addEventListener('statechange', () => {
+      if (worker.state === 'redundant' && !registration.active)
+        offlineStatus.textContent = '下載未完成，請連線後重新整理。'
+    })
+    await navigator.serviceWorker.ready
+    offlineStatus.textContent = '首頁和圖片已可離線瀏覽。社群連結仍需網路。'
+  }).catch(() => { offlineStatus.textContent = '無法啟用離線瀏覽，請確認連線後再試。' })
+} else {
+  offlineStatus.textContent = '請用支援離線瀏覽的瀏覽器開啟 HTTPS 網站。'
+}
+if (navigator.standalone) document.querySelector('.install').hidden = true
 document.querySelectorAll('[title]').forEach(el=>el.setAttribute('aria-label',el.title))
 </script>
 </body></html>

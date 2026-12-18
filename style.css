@@ -69,3 +69,8 @@ nav{grid-column:span 2!important;grid-template-columns:repeat(6,1fr)}
 .contact{padding-bottom:76px}
 .desktop{display:none}
 }
+
+.install{margin:1.5em auto 0;width:min(90%,32em);color:#333;text-align:center;font-size:.9em}
+.install summary{cursor:pointer}
+.install p{color:inherit;font-size:1em}
+@media(display-mode:standalone){.install{display:none}}
