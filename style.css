@@ -69,34 +69,3 @@ nav{grid-column:span 2!important;grid-template-columns:repeat(6,1fr)}
 .contact{padding-bottom:76px}
 .desktop{display:none}
 }
-
-.install{
-  display:grid;
-  grid-template-columns:32px 46px 1fr auto;
-  align-items:center;
-  gap:10px;
-  width:min(94%,480px);
-  margin:0 auto 16px;
-  padding:12px 16px 12px 6px;
-  border:1px solid var(--edge);
-  border-radius:22px;
-  color:inherit;
-  background:var(--tile);
-  box-shadow:0 6px 18px #0002;
-  font-size:15px;
-}
-.install[hidden]{display:none}
-.install img{border-radius:11px}
-.install small{font-size:12px}
-.install p{grid-column:2/-1;margin:0;font-size:14px;color:inherit}
-#dismiss{text-align:center;color:var(--muted);font-size:24px;height:44px}
-#install{background:#ffbad5;color:#321323;font-weight:700;padding:8px 16px;border-radius:30px}
-#install:hover{filter:brightness(1.06)}
-@media(max-width:375px){
-  .install{gap:6px;padding-right:9px}
-  #install{padding:8px 12px}
-}
-@media(prefers-reduced-motion:no-preference){
-  .install{animation:slide-in .35s ease-out}
-  @keyframes slide-in{from{transform:translateY(-100%);opacity:0}}
-}

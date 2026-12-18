@@ -27,13 +27,6 @@ try { applyTheme(localStorage.getItem('auntie-theme') === 'light') } catch {}
 <g id="coffee"><path d="M3 9h14v7q0 5-5 5H8q-5 0-5-5zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-3v3m4-2v2"/></g>
 <g id="spark"><path d="M10 3Q11 12 19 13 11 14 10 23 9 14 1 13 9 12 10 3ZM19 1v6m-3-3h6"/></g>
 </defs></svg>
-<aside class="install" aria-label="安裝阿姨假裝上班" hidden>
-  <button id="dismiss" aria-label="關閉安裝提示">×</button>
-  <img src="icon-180.png" width="46" height="46" alt="">
-  <div><strong>阿姨假裝上班</strong><small>加入主畫面，離線也能看</small></div>
-  <button id="install" aria-controls="steps" aria-expanded="false">安裝</button>
-  <p id="steps" role="status" hidden></p>
-</aside>
 <main>
 <header class="card">
 <div class="identity"><i class="photo face"></i><div>嗨，我是阿姨。<small>Auntie Inc.</small></div></div>
@@ -97,55 +90,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register('./sw.js').catch(console.error)
 }
 
-function setupInstallBanner() {
-  const iphone = /iPhone/.test(navigator.userAgent)
-  const androidPhone = /Android.*Mobile/i.test(navigator.userAgent)
-  if (!iphone && !androidPhone) return
-
-  const banner = document.querySelector('.install')
-  const action = document.querySelector('#install')
-  const steps = document.querySelector('#steps')
-  const standalone = matchMedia('(display-mode: standalone)')
-  let promptEvent
-  let dismissed = false
-  try { dismissed = sessionStorage.getItem('install-dismissed') === 'yes' } catch {}
-
-  function refresh() {
-    banner.hidden = dismissed || standalone.matches || !!navigator.standalone
-  }
-  function dismiss() {
-    dismissed = true
-    try { sessionStorage.setItem('install-dismissed', 'yes') } catch {}
-    refresh()
-  }
-  document.querySelector('#dismiss').onclick = dismiss
-  window.addEventListener('appinstalled', dismiss)
-  standalone.addEventListener('change', refresh)
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault()
-    promptEvent = event
-    steps.hidden = true
-    action.setAttribute('aria-expanded', 'false')
-  })
-  action.onclick = async () => {
-    if (promptEvent) {
-      const event = promptEvent
-      promptEvent = null
-      try {
-        await event.prompt()
-        if ((await event.userChoice).outcome === 'accepted') dismiss()
-        return
-      } catch { /* Offer manual installation if the browser declined the prompt. */ }
-    }
-    steps.textContent = iphone
-      ? '在 Safari 點「分享」→「加入主畫面」→「加入」。'
-      : '在 Chrome 點右上角 ⋮ →「加到主畫面」→「安裝」。'
-    steps.hidden = !steps.hidden
-    action.setAttribute('aria-expanded', String(!steps.hidden))
-  }
-  refresh()
-}
-setupInstallBanner()
 document.querySelectorAll('[title]').forEach(el=>el.setAttribute('aria-label',el.title))
 </script>
 </body></html>
